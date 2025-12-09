@@ -1,0 +1,2 @@
+FLASHQUIZAPP-FlashQuiz is a fast, interactive, and user-friendly quiz/flashcard application designed to help learners study more effectively. The app allows users to create custom flashcards, practice quizzes, track performance, and learn through spaced repetition techniques.
+Whether you're preparing for exams, learning new concepts, or revising general knowledge, FlashQuiz makes learning simple and engaging.
