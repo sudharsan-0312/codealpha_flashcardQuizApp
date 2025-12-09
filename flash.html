@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" style="height: 100%;">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flashcard Quiz App</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      overflow: auto;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    .app-container {
+      width: 100%;
+      min-height: 100%;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    .app-title {
+      color: white;
+      font-size: 36px;
+      font-weight: bold;
+      margin-bottom: 40px;
+      text-align: center;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .content-wrapper {
+      width: 100%;
+      max-width: 600px;
+    }
+    
+    .card-counter {
+      color: white;
+      font-size: 16px;
+      margin-bottom: 15px;
+      text-align: center;
+      font-weight: 500;
+    }
+    
+    .flashcard-container {
+      perspective: 1000px;
+      margin-bottom: 30px;
+      min-height: 300px;
+    }
+    
+    .flashcard {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 300px;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+    
+    .card-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .card-back {
+      transform: rotateY(180deg);
+    }
+    
+    .card-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: #667eea;
+      font-weight: 600;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+    
+    .card-text {
+      font-size: 24px;
+      color: #333;
+      text-align: center;
+      line-height: 1.6;
+      word-wrap: break-word;
+    }
+    
+    .button {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      outline: none;
+    }
+    
+    .button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    .button-primary {
+      background: #667eea;
+      color: white;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+    
+    .button-primary:hover:not(:disabled) {
+      background: #5568d3;
+    }
+    
+    .button-secondary {
+      background: #48bb78;
+      color: white;
+    }
+    
+    .button-secondary:hover:not(:disabled) {
+      background: #38a169;
+    }
+    
+    .button-danger {
+      background: #f56565;
+      color: white;
+    }
+    
+    .button-danger:hover:not(:disabled) {
+      background: #e53e3e;
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .button-group .button {
+      flex: 1;
+    }
+    
+    .form-container {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      margin-bottom: 20px;
+    }
+    
+    .form-title {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+    }
+    
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+    
+    .form-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: border-color 0.3s;
+      resize: vertical;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+    
+    .empty-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+    
+    .empty-text {
+      color: white;
+      font-size: 20px;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      font-weight: 600;
+      color: #333;
+      z-index: 1000;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    @media (max-width: 768px) {
+      .app-title {
+        font-size: 28px;
+      }
+      
+      .card-text {
+        font-size: 20px;
+      }
+      
+      .button {
+        padding: 12px 20px;
+        font-size: 14px;
+      }
+      
+      .form-container {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="app-container">
+   <h1 class="app-title">📚 Flashcard Quiz</h1>
+   <div class="content-wrapper" id="content"></div>
+  </div>
+  <script>
+    let flashcards = [
+      { question: "What is the capital of France?", answer: "Paris" },
+      { question: "What is the largest planet in our solar system?", answer: "Jupiter" },
+      { question: "Who painted the Mona Lisa?", answer: "Leonardo da Vinci" },
+      { question: "What is the chemical symbol for gold?", answer: "Au" },
+      { question: "How many continents are there?", answer: "7 continents" },
+      { question: "What is the speed of light?", answer: "299,792,458 meters per second" },
+      { question: "Who wrote 'Romeo and Juliet'?", answer: "William Shakespeare" },
+      { question: "What is the smallest prime number?", answer: "2" },
+      { question: "What year did World War II end?", answer: "1945" },
+      { question: "What is the largest ocean on Earth?", answer: "Pacific Ocean" },
+      { question: "How many bones are in the adult human body?", answer: "206 bones" },
+      { question: "What is the capital of Japan?", answer: "Tokyo" },
+      { question: "Who invented the telephone?", answer: "Alexander Graham Bell" },
+      { question: "What is the longest river in the world?", answer: "Nile River" },
+      { question: "What is the formula for water?", answer: "H₂O" },
+      { question: "How many planets are in our solar system?", answer: "8 planets" },
+      { question: "What is the tallest mountain in the world?", answer: "Mount Everest" },
+      { question: "Who discovered penicillin?", answer: "Alexander Fleming" },
+      { question: "What is the largest mammal in the world?", answer: "Blue Whale" },
+      { question: "What year did the Titanic sink?", answer: "1912" },
+      { question: "What is the square root of 144?", answer: "12" },
+      { question: "Who was the first person to walk on the moon?", answer: "Neil Armstrong" },
+      { question: "What is the boiling point of water in Celsius?", answer: "100°C" },
+      { question: "How many sides does a hexagon have?", answer: "6 sides" },
+      { question: "What is the currency of the United Kingdom?", answer: "British Pound Sterling (GBP)" }
+    ];
+    let currentIndex = 0;
+    let isFlipped = false;
+    let isEditing = false;
+    let editingIndex = null;
+
+    function showNotification(message) {
+      const notification = document.createElement('div');
+      notification.className = 'notification';
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+
+    function renderEmptyState() {
+      return `
+        <div class="empty-state">
+          <div class="empty-icon">📝</div>
+          <div class="empty-text">No flashcards yet.<br>Add your first card to start studying!</div>
+          <button class="button button-primary" onclick="showAddForm()" style="max-width: 300px; margin: 0 auto;">
+            + Add New Card
+          </button>
+        </div>
+      `;
+    }
+
+    function renderFlashcard() {
+      const card = flashcards[currentIndex];
+      return `
+        <div class="card-counter">Card ${currentIndex + 1} of ${flashcards.length}</div>
+        
+        <div class="flashcard-container">
+          <div class="flashcard ${isFlipped ? 'flipped' : ''}" id="flashcard">
+            <div class="card-face card-front">
+              <div class="card-label">Question</div>
+              <div class="card-text">${card.question}</div>
+            </div>
+            <div class="card-face card-back">
+              <div class="card-label">Answer</div>
+              <div class="card-text">${card.answer}</div>
+            </div>
+          </div>
+        </div>
+        
+        <button class="button button-primary" onclick="flipCard()">
+          ${isFlipped ? 'Hide Answer' : 'Show Answer'}
+        </button>
+        
+        <div class="button-group">
+          <button class="button button-secondary" onclick="previousCard()" ${currentIndex === 0 ? 'disabled' : ''}>
+            ← Previous
+          </button>
+          <button class="button button-secondary" onclick="nextCard()" ${currentIndex === flashcards.length - 1 ? 'disabled' : ''}>
+            Next →
+          </button>
+        </div>
+        
+        <div class="button-group">
+          <button class="button button-primary" onclick="showAddForm()">
+            + Add Card
+          </button>
+          <button class="button button-secondary" onclick="showEditForm(${currentIndex})">
+            ✎ Edit
+          </button>
+          <button class="button button-danger" onclick="deleteCard(${currentIndex})">
+            🗑 Delete
+          </button>
+        </div>
+      `;
+    }
+
+    function renderForm() {
+      const card = editingIndex !== null ? flashcards[editingIndex] : { question: '', answer: '' };
+      const isEdit = editingIndex !== null;
+      
+      return `
+        <div class="form-container">
+          <h2 class="form-title">${isEdit ? 'Edit Flashcard' : 'Add New Flashcard'}</h2>
+          
+          <form id="cardForm" onsubmit="saveCard(event)">
+            <div class="form-group">
+              <label class="form-label" for="questionInput">Question</label>
+              <textarea 
+                class="form-input" 
+                id="questionInput" 
+                rows="4" 
+                placeholder="Enter your question here..."
+                required
+              >${card.question}</textarea>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label" for="answerInput">Answer</label>
+              <textarea 
+                class="form-input" 
+                id="answerInput" 
+                rows="4" 
+                placeholder="Enter the answer here..."
+                required
+              >${card.answer}</textarea>
+            </div>
+            
+            <div class="button-group">
+              <button type="submit" class="button button-primary">
+                ${isEdit ? '✓ Save Changes' : '+ Add Card'}
+              </button>
+              <button type="button" class="button button-secondary" onclick="cancelForm()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function render() {
+      const content = document.getElementById('content');
+      
+      if (isEditing) {
+        content.innerHTML = renderForm();
+      } else if (flashcards.length === 0) {
+        content.innerHTML = renderEmptyState();
+      } else {
+        content.innerHTML = renderFlashcard();
+      }
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      render();
+    }
+
+    function nextCard() {
+      if (currentIndex < flashcards.length - 1) {
+        currentIndex++;
+        isFlipped = false;
+        render();
+      }
+    }
+
+    function previousCard() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        isFlipped = false;
+        render();
+      }
+    }
+
+    function showAddForm() {
+      isEditing = true;
+      editingIndex = null;
+      render();
+    }
+
+    function showEditForm(index) {
+      isEditing = true;
+      editingIndex = index;
+      render();
+    }
+
+    function cancelForm() {
+      isEditing = false;
+      editingIndex = null;
+      render();
+    }
+
+    function saveCard(event) {
+      event.preventDefault();
+      
+      const question = document.getElementById('questionInput').value.trim();
+      const answer = document.getElementById('answerInput').value.trim();
+      
+      if (!question || !answer) {
+        return;
+      }
+      
+      if (editingIndex !== null) {
+        flashcards[editingIndex] = { question, answer };
+        showNotification('Card updated successfully!');
+      } else {
+        flashcards.push({ question, answer });
+        currentIndex = flashcards.length - 1;
+        showNotification('Card added successfully!');
+      }
+      
+      isEditing = false;
+      editingIndex = null;
+      isFlipped = false;
+      render();
+    }
+
+    function deleteCard(index) {
+      flashcards.splice(index, 1);
+      
+      if (flashcards.length === 0) {
+        currentIndex = 0;
+      } else if (currentIndex >= flashcards.length) {
+        currentIndex = flashcards.length - 1;
+      }
+      
+      isFlipped = false;
+      showNotification('Card deleted successfully!');
+      render();
+    }
+
+    // Initialize app
+    render();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9aab5745d6e3ca42',t:'MTc2NTE4NzI0Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
